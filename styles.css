@@ -1,3 +1,9 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -6,18 +12,24 @@ body {
     color: #f8f8f8;
     line-height: 1.6;
 }
-
+a {
+    background-color: #e23b00;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: #f8f8f8;
+    text-decoration: none;
+}
+a:hover {
+    background-color: #ff5722;
+}
 .container {
     width: 100%;
     margin: auto;
+    padding: 60px;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    position: relative;
-    box-shadow: 0 0 50px rgba(0,0,0,0.5);
+    @media (max-width: 600px) {
+        padding: 20px;
+    }
 }
 .overlay {
     position: absolute;
@@ -45,12 +57,12 @@ body {
     backdrop-filter: blur(3px);
 }
 img.logo {
-    width: 400px;
+    width: 140px;
     height: auto;
     margin-bottom: 1rem;
     z-index: 1;
 }
-.container::after {
+/* .container::after {
     content: "";
     position: absolute;
     top: 0;
@@ -63,8 +75,24 @@ img.logo {
         rgba(0, 0, 0, 0.3) 100%
     );
     pointer-events: none;
+} */
+.software-list {
+    margin-top: 40px;
 }
-
+.software-list h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+.software-item {
+    margin-bottom: 60px;
+}
+.software-item h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+.software-list p {
+    margin: 10px 0 20px 0;
+}
 @keyframes scan {
     0% {
         background-position: 0 0;
