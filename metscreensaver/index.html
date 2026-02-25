@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Met Screensaver — Dumbsoft</title>
+    <meta name="description" content="A macOS screensaver that cycles through masterworks from The Metropolitan Museum of Art.">
+    <link rel="icon" type="image/png" href="../favicon.ico">
+    <style>
+        @font-face {
+            font-family: 'Mono';
+            src: local('SF Mono'), local('Menlo'), local('Monaco'), local('Consolas');
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0a0a;
+            --fg: #c8c8c8;
+            --fg-dim: #555;
+            --fg-bright: #fff;
+            --accent: #e23b00;
+            --card-border: rgba(255,255,255,0.06);
+            --mono: 'SF Mono','Menlo','Monaco','Consolas','Liberation Mono',monospace;
+        }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: var(--mono);
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        }
+
+        .scanlines {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px
+            );
+        }
+
+        .page {
+            position: relative; z-index: 2;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            padding: 40px 60px;
+            max-width: 960px;
+        }
+
+        /* header */
+        .header {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 80px;
+        }
+
+        .logo { width: 80px; height: auto; opacity: 0.9; transition: opacity 0.3s; }
+        .logo:hover { opacity: 1; }
+
+        .back-link {
+            font-size: 11px; color: var(--fg-dim);
+            text-decoration: none; letter-spacing: 0.08em;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--accent); }
+
+        /* hero */
+        .hero { margin-bottom: 80px; }
+
+        .hero-label {
+            font-size: 11px; letter-spacing: 0.1em;
+            text-transform: uppercase; margin-bottom: 20px;
+        }
+        .hero-label span:first-child { color: var(--accent); }
+        .hero-label span:last-child  { color: var(--fg-dim); }
+
+        .hero-title {
+            font-size: 32px; font-weight: 600;
+            color: var(--fg-bright); letter-spacing: -0.01em;
+            margin-bottom: 16px; line-height: 1.2;
+        }
+
+        .hero-sub {
+            font-size: 13px; color: var(--fg-dim);
+            max-width: 480px; line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .download-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--accent); color: #fff;
+            font-family: var(--mono); font-size: 12px;
+            font-weight: 600; letter-spacing: 0.06em;
+            text-transform: uppercase; text-decoration: none;
+            padding: 12px 24px; border: none; cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+        }
+        .download-btn:hover { background: #ff5722; }
+
+        .download-meta {
+            margin-top: 12px; font-size: 10px;
+            color: var(--fg-dim); letter-spacing: 0.06em;
+        }
+
+        /* feature list */
+        .section-label {
+            font-size: 10px; text-transform: uppercase;
+            letter-spacing: 0.15em; color: var(--fg-dim);
+            margin-bottom: 24px;
+        }
+
+        .features {
+            display: flex; flex-direction: column;
+            gap: 0; margin-bottom: 80px;
+        }
+
+        .feature {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            gap: 0 24px;
+            padding: 24px 0;
+            border-top: 1px solid var(--card-border);
+        }
+        .feature:last-child { border-bottom: 1px solid var(--card-border); }
+
+        .feature-index {
+            font-size: 11px; color: var(--fg-dim);
+            padding-top: 2px; letter-spacing: 0.05em;
+        }
+
+        .feature-body h3 {
+            font-size: 13px; font-weight: 600;
+            color: var(--fg-bright); margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .feature-body p {
+            font-size: 12px; color: var(--fg-dim);
+            line-height: 1.6; max-width: 480px;
+        }
+
+        /* install steps */
+        .install { margin-bottom: 80px; }
+
+        .steps {
+            display: flex; flex-direction: column;
+            gap: 0;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            gap: 0 24px;
+            padding: 20px 0;
+            border-top: 1px solid var(--card-border);
+        }
+        .step:last-child { border-bottom: 1px solid var(--card-border); }
+
+        .step-num {
+            font-size: 11px; color: var(--accent);
+            padding-top: 2px; letter-spacing: 0.05em;
+        }
+
+        .step-body {
+            font-size: 12px; color: var(--fg);
+            line-height: 1.6;
+        }
+
+        .step-body strong { color: var(--fg-bright); font-weight: 600; }
+
+        .gatekeeper-note {
+            margin-top: 20px; padding: 16px 20px;
+            border: 1px solid rgba(226,59,0,0.25);
+            font-size: 11px; color: var(--fg-dim); line-height: 1.7;
+        }
+
+        .gatekeeper-note strong { color: var(--accent); }
+
+        /* footer */
+        .footer {
+            margin-top: auto; padding-top: 60px; padding-bottom: 20px;
+            display: flex; justify-content: space-between;
+            font-size: 10px; color: var(--fg-dim);
+            letter-spacing: 0.08em; text-transform: uppercase;
+        }
+
+        .footer a {
+            color: var(--fg-dim); text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer a:hover { color: var(--accent); }
+
+        @media (max-width: 640px) {
+            .page { padding: 24px 20px; }
+            .header { margin-bottom: 48px; }
+            .hero { margin-bottom: 56px; }
+            .hero-title { font-size: 22px; }
+            .features, .install { margin-bottom: 56px; }
+            .footer { flex-direction: column; gap: 4px; padding-top: 48px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg"></canvas>
+    <div class="scanlines"></div>
+
+    <div class="page">
+        <header class="header">
+            <a href="https://dumbsoft.com">
+                <img src="../images/dumbsoft-logo.png" alt="Dumbsoft" class="logo">
+            </a>
+            <a href="https://dumbsoft.com" class="back-link">&larr; dumbsoft.com</a>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="hero-label">
+                    <span>release://</span>
+                    <span>&nbsp;macOS screensaver</span>
+                </div>
+                <h1 class="hero-title">Met Screensaver</h1>
+                <p class="hero-sub">
+                    A macOS screensaver that cycles through highlighted masterworks
+                    from The Metropolitan Museum of Art's open-access collection.
+                    A new painting, sculpture, or artifact every 20 seconds.
+                </p>
+                <a class="download-btn" href="https://github.com/brainnews/MetScreensaver/releases/latest/download/MetScreensaver.dmg">
+                    &#8659;&nbsp; Download DMG
+                </a>
+                <div class="download-meta">v1.1 &nbsp;·&nbsp; macOS 13+ &nbsp;·&nbsp; free</div>
+            </section>
+
+            <section class="features">
+                <div class="section-label">features://</div>
+
+                <div class="feature">
+                    <div class="feature-index">01</div>
+                    <div class="feature-body">
+                        <h3>The Met's open collection</h3>
+                        <p>Pulls from 3,000+ highlighted works across all departments — paintings, sculptures, textiles, arms and armour, antiquities, and more.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-index">02</div>
+                    <div class="feature-body">
+                        <h3>Ken Burns pan &amp; zoom</h3>
+                        <p>Each slide slowly pans and zooms across the image. Wide works pan horizontally, tall works vertically, with a random zoom in or out layered on top.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-index">03</div>
+                    <div class="feature-body">
+                        <h3>No waiting between slides</h3>
+                        <p>The next artwork is preloaded in the background during each 20-second display window, so transitions are instant after the first image loads.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-index">04</div>
+                    <div class="feature-body">
+                        <h3>Title, artist, date, department</h3>
+                        <p>Each work is labelled with its title, artist name, date, and museum department — quietly, in the lower-left corner.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="install">
+                <div class="section-label">install://</div>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-num">01</div>
+                        <div class="step-body">
+                            <a href="https://github.com/brainnews/MetScreensaver/releases/latest/download/MetScreensaver.dmg" style="color:var(--fg-bright);text-decoration:none;font-weight:600;">Download MetScreensaver.dmg</a> and open it.
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">02</div>
+                        <div class="step-body">Double-click <strong>MetScreensaver.saver</strong> to install.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">03</div>
+                        <div class="step-body">Open <strong>System Settings → Screen Saver</strong> and select Met Screensaver.</div>
+                    </div>
+                </div>
+                <div class="gatekeeper-note">
+                    <strong>Gatekeeper note —</strong> this release is unsigned. macOS will block it on first open.
+                    Right-click <strong>MetScreensaver.saver</strong> and choose <strong>Open</strong>, or go to
+                    <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. You'll only need to do this once.
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <span>&copy; dumbsoft 2026</span>
+            <a href="https://github.com/brainnews/MetScreensaver" target="_blank">source on github &rarr;</a>
+        </footer>
+    </div>
+
+    <script src="../main.js"></script>
+</body>
+</html>
